@@ -3,33 +3,158 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An accessible Kanban board supporting drag-and-drop reordering, quick move buttons, and full keyboard navigation across To Do, In Progress, and Done columns."
+    />
     <title>Kanban Board</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="container">
-      <h1>Simple Kanban Board</h1>
+    <main class="container">
+      <header class="board-header">
+        <h1>Simple Kanban Board</h1>
+        <p id="board-instructions" class="instructions">
+          Drag cards between or within columns, use arrow buttons on touch devices, or focus a card
+          and press <kbd>Space</kbd> / <kbd>Enter</kbd> to pick up and move with arrow keys.
+        </p>
+      </header>
 
-      <div class="board">
-        <!-- LIST 1 -->
-        <div class="list" id="list1">
-          <h2>To Do</h2>
-          <div class="card" draggable="true" id="card1">Wash Dishes</div>
-          <div class="card" draggable="true" id="card2">Buy Groceries</div>
-        </div>
+      <section class="board" aria-label="Kanban board">
+        <section class="list" id="list1" aria-labelledby="list1-title">
+          <div class="list-header">
+            <h2 id="list1-title" class="list-title">
+              <span class="status-dot dot-todo" aria-hidden="true"></span>
+              <span>To Do</span>
+            </h2>
+            <span class="list-count" aria-label="2 tasks">2</span>
+          </div>
+          <div class="cards" data-empty-label="Drop or move a task here">
+            <article
+              class="card"
+              draggable="true"
+              tabindex="0"
+              id="card1"
+              aria-describedby="board-instructions"
+            >
+              <span class="card-title">Wash Dishes</span>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="card-action-btn move-prev"
+                  aria-label="Move Wash Dishes to previous column"
+                  title="Move to previous column"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="card-action-btn move-next"
+                  aria-label="Move Wash Dishes to In Progress"
+                  title="Move to next column"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </article>
 
-        <!-- LIST 2 -->
-        <div class="list" id="list2">
-          <h2>In Progress</h2>
-          <div class="card" draggable="true" id="card3">Learn to code</div>
-        </div>
+            <article
+              class="card"
+              draggable="true"
+              tabindex="0"
+              id="card2"
+              aria-describedby="board-instructions"
+            >
+              <span class="card-title">Buy Groceries</span>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="card-action-btn move-prev"
+                  aria-label="Move Buy Groceries to previous column"
+                  title="Move to previous column"
+                  disabled
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="card-action-btn move-next"
+                  aria-label="Move Buy Groceries to In Progress"
+                  title="Move to next column"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
 
-        <!-- LIST 3 -->
-        <div class="list" id="list3">
-          <h2>Done</h2>
-        </div>
-      </div>
-    </div>
+        <section class="list" id="list2" aria-labelledby="list2-title">
+          <div class="list-header">
+            <h2 id="list2-title" class="list-title">
+              <span class="status-dot dot-progress" aria-hidden="true"></span>
+              <span>In Progress</span>
+            </h2>
+            <span class="list-count" aria-label="1 task">1</span>
+          </div>
+          <div class="cards" data-empty-label="Drop or move a task here">
+            <article
+              class="card"
+              draggable="true"
+              tabindex="0"
+              id="card3"
+              aria-describedby="board-instructions"
+            >
+              <span class="card-title">Learn to code</span>
+              <div class="card-actions">
+                <button
+                  type="button"
+                  class="card-action-btn move-prev"
+                  aria-label="Move Learn to code to To Do"
+                  title="Move to previous column"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m15 18-6-6 6-6" />
+                  </svg>
+                </button>
+                <button
+                  type="button"
+                  class="card-action-btn move-next"
+                  aria-label="Move Learn to code to Done"
+                  title="Move to next column"
+                >
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </button>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section class="list" id="list3" aria-labelledby="list3-title">
+          <div class="list-header">
+            <h2 id="list3-title" class="list-title">
+              <span class="status-dot dot-done" aria-hidden="true"></span>
+              <span>Done</span>
+            </h2>
+            <span class="list-count" aria-label="0 tasks">0</span>
+          </div>
+          <div class="cards is-empty" data-empty-label="Drop or move a task here"></div>
+        </section>
+      </section>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+    </main>
 
     <script src="script.js"></script>
   </body>
