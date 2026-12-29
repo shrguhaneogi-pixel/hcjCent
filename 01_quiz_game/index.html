@@ -3,48 +3,71 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An interactive multiple-choice quiz game with keyboard support, live score tracking, and instant feedback."
+    />
     <title>Quiz Game</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="container">
-      <div class="screen active" id="start-screen">
-        <h1>Quiz Time!</h1>
-        <p>Test your knowledge with these fun questions</p>
-        <button id="start-btn">Start Quiz</button>
-      </div>
+    <main class="container">
+      <section class="screen active" id="start-screen" aria-labelledby="start-title">
+        <h1 id="start-title">Quiz Time!</h1>
+        <p class="lead">Test your knowledge with these fun questions.</p>
+        <button type="button" id="start-btn" class="btn btn-primary">Start Quiz</button>
+        <p class="keyboard-hint">Tip: Use keys 1–4 or click to answer.</p>
+      </section>
 
-      <div class="screen" id="quiz-screen">
+      <section class="screen" id="quiz-screen" aria-labelledby="question-text" hidden>
         <div class="quiz-header">
-          <h2 id="question-text">Question goes here</h2>
           <div class="quiz-info">
-            <p>
+            <p class="quiz-meta">
               Question <span id="current-question">1</span> of <span id="total-questions">5</span>
             </p>
-
-            <p>Score: <span id="score">0</span></p>
+            <p class="quiz-meta" aria-live="polite">
+              Score: <span id="score">0</span>
+            </p>
           </div>
+
+          <div
+            class="progress-bar"
+            id="progress-track"
+            role="progressbar"
+            aria-label="Quiz progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <div id="progress" class="progress"></div>
+          </div>
+
+          <h2 id="question-text" tabindex="-1">Question goes here</h2>
         </div>
 
-        <div id="answers-container" class="answers-container">
-          <!-- Answer buttons will be insterted here from our js code later at some point -->
-        </div>
+        <div
+          id="answers-container"
+          class="answers-container"
+          role="group"
+          aria-labelledby="question-text"
+        ></div>
 
-        <div class="progress-bar">
-          <div id="progress" class="progress"></div>
-        </div>
-      </div>
+        <p id="feedback-text" class="feedback-text" role="status" aria-live="polite"></p>
+      </section>
 
-      <div id="result-screen" class="screen">
-        <h1>Quiz Results</h1>
+      <section class="screen" id="result-screen" aria-labelledby="result-title" hidden>
+        <h2 id="result-title" class="result-title" tabindex="-1">Quiz Results</h2>
         <div class="result-info">
-          <p>You scored <span id="final-score">0</span> out of <span id="max-score">5</span></p>
-
-          <div id="result-message">Good job!</div>
+          <p class="result-score">
+            You scored <strong id="final-score">0</strong> out of
+            <strong id="max-score">5</strong>
+            <span id="score-percentage" class="score-percentage">(0%)</span>
+          </p>
+          <p id="result-message" class="result-message">Good job!</p>
         </div>
-        <button id="restart-btn">Restart Quiz</button>
-      </div>
-    </div>
+        <button type="button" id="restart-btn" class="btn btn-primary">Restart Quiz</button>
+      </section>
+    </main>
 
     <script src="script.js"></script>
   </body>
