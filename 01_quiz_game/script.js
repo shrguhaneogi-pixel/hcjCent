@@ -1,8 +1,11 @@
+"use strict";
+
 // DOM Elements
 const startScreen = document.getElementById("start-screen");
 const quizScreen = document.getElementById("quiz-screen");
 const resultScreen = document.getElementById("result-screen");
 const startButton = document.getElementById("start-btn");
+const restartButton = document.getElementById("restart-btn");
 const questionText = document.getElementById("question-text");
 const answersContainer = document.getElementById("answers-container");
 const currentQuestionSpan = document.getElementById("current-question");
@@ -10,9 +13,15 @@ const totalQuestionsSpan = document.getElementById("total-questions");
 const scoreSpan = document.getElementById("score");
 const finalScoreSpan = document.getElementById("final-score");
 const maxScoreSpan = document.getElementById("max-score");
+const scorePercentageSpan = document.getElementById("score-percentage");
+const resultTitle = document.getElementById("result-title");
 const resultMessage = document.getElementById("result-message");
-const restartButton = document.getElementById("restart-btn");
+const progressTrack = document.getElementById("progress-track");
 const progressBar = document.getElementById("progress");
+const feedbackText = document.getElementById("feedback-text");
+
+const screens = [startScreen, quizScreen, resultScreen];
+const ADVANCE_DELAY_MS = 1100;
 
 const quizQuestions = [
   {
@@ -62,117 +71,201 @@ const quizQuestions = [
   },
 ];
 
-// QUIZ STATE VARS
+// Quiz State
 let currentQuestionIndex = 0;
 let score = 0;
 let answersDisabled = false;
+let advanceTimeoutId = null;
 
-totalQuestionsSpan.textContent = quizQuestions.length;
-maxScoreSpan.textContent = quizQuestions.length;
+function init() {
+  totalQuestionsSpan.textContent = String(quizQuestions.length);
+  maxScoreSpan.textContent = String(quizQuestions.length);
 
-// event listeners
-startButton.addEventListener("click", startQuiz);
-restartButton.addEventListener("click", restartQuiz);
+  if (quizQuestions.length === 0) {
+    startButton.disabled = true;
+    return;
+  }
 
-function startQuiz() {
-  // reset vars
-  currentQuestionIndex = 0;
-  score = 0;
-  scoreSpan.textContent = 0;
-
-  startScreen.classList.remove("active");
-  quizScreen.classList.add("active");
-
-  showQuestion();
+  startButton.addEventListener("click", startQuiz);
+  restartButton.addEventListener("click", restartQuiz);
+  document.addEventListener("keydown", handleKeydown);
 }
 
-function showQuestion() {
-  // reset state
-  answersDisabled = false;
+function clearPendingAdvance() {
+  if (advanceTimeoutId !== null) {
+    clearTimeout(advanceTimeoutId);
+    advanceTimeoutId = null;
+  }
+}
 
-  const currentQuestion = quizQuestions[currentQuestionIndex];
-
-  currentQuestionSpan.textContent = currentQuestionIndex + 1;
-
-  const progressPercent = (currentQuestionIndex / quizQuestions.length) * 100;
-  progressBar.style.width = progressPercent + "%";
-
-  questionText.textContent = currentQuestion.question;
-
-  answersContainer.innerHTML = "";
-
-  currentQuestion.answers.forEach((answer) => {
-    const button = document.createElement("button");
-    button.textContent = answer.text;
-    button.classList.add("answer-btn");
-
-    // what is dataset? it's a property of the button element that allows you to store custom data
-    button.dataset.correct = answer.correct;
-
-    button.addEventListener("click", selectAnswer);
-
-    answersContainer.appendChild(button);
+function setActiveScreen(targetScreen) {
+  screens.forEach((screen) => {
+    const isTarget = screen === targetScreen;
+    screen.hidden = !isTarget;
+    screen.classList.toggle("active", isTarget);
   });
 }
 
+function updateProgress(completedCount) {
+  const total = quizQuestions.length;
+  const ratio = total > 0 ? Math.min(Math.max(completedCount / total, 0), 1) : 0;
+  const percent = Math.round(ratio * 100);
+
+  progressBar.style.transform = `scaleX(${ratio})`;
+  progressTrack.setAttribute("aria-valuenow", String(percent));
+}
+
+function setFeedback(message, state = "") {
+  feedbackText.textContent = message;
+  feedbackText.classList.remove("is-correct", "is-incorrect");
+
+  if (state) {
+    feedbackText.classList.add(state);
+  }
+}
+
+function startQuiz() {
+  if (quizQuestions.length === 0) return;
+
+  clearPendingAdvance();
+  currentQuestionIndex = 0;
+  score = 0;
+  scoreSpan.textContent = "0";
+
+  updateProgress(0);
+  setActiveScreen(quizScreen);
+  showQuestion();
+}
+
+function createAnswerButton(answer, index) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "answer-btn";
+  button.dataset.correct = String(answer.correct);
+
+  const keyBadge = document.createElement("span");
+  keyBadge.className = "answer-key";
+  keyBadge.setAttribute("aria-hidden", "true");
+  keyBadge.textContent = String(index + 1);
+
+  const label = document.createElement("span");
+  label.className = "answer-label";
+  label.textContent = answer.text;
+
+  const status = document.createElement("span");
+  status.className = "answer-status";
+  status.setAttribute("aria-hidden", "true");
+
+  button.append(keyBadge, label, status);
+  button.addEventListener("click", selectAnswer);
+
+  return button;
+}
+
+function showQuestion() {
+  answersDisabled = false;
+  setFeedback("");
+
+  const currentQuestion = quizQuestions[currentQuestionIndex];
+  currentQuestionSpan.textContent = String(currentQuestionIndex + 1);
+  questionText.textContent = currentQuestion.question;
+  updateProgress(currentQuestionIndex);
+
+  const answerButtons = currentQuestion.answers.map(createAnswerButton);
+  answersContainer.replaceChildren(...answerButtons);
+  questionText.focus();
+}
+
 function selectAnswer(event) {
-  // optimization check
-  if (answersDisabled) return;
+  submitAnswer(event.currentTarget);
+}
+
+function submitAnswer(selectedButton) {
+  if (answersDisabled || !selectedButton) return;
 
   answersDisabled = true;
 
-  const selectedButton = event.target;
   const isCorrect = selectedButton.dataset.correct === "true";
+  const currentQuestion = quizQuestions[currentQuestionIndex];
+  const correctAnswer = currentQuestion.answers.find((answer) => answer.correct);
 
-  // Here Array.from() is used to convert the NodeList returned by answersContainer.children into an array, this is because the NodeList is not an array and we need to use the forEach method
   Array.from(answersContainer.children).forEach((button) => {
-    if (button.dataset.correct === "true") {
+    const status = button.querySelector(".answer-status");
+    const buttonIsCorrect = button.dataset.correct === "true";
+
+    button.disabled = true;
+
+    if (buttonIsCorrect) {
       button.classList.add("correct");
+      if (status) status.textContent = "✓";
     } else if (button === selectedButton) {
       button.classList.add("incorrect");
+      if (status) status.textContent = "✗";
     }
   });
 
   if (isCorrect) {
     score++;
-    scoreSpan.textContent = score;
+    scoreSpan.textContent = String(score);
+    setFeedback("Correct!", "is-correct");
+  } else {
+    const correctText = correctAnswer ? correctAnswer.text : "";
+    const message = correctText
+      ? `Incorrect. The correct answer is ${correctText}.`
+      : "Incorrect.";
+    setFeedback(message, "is-incorrect");
   }
 
-  setTimeout(() => {
+  updateProgress(currentQuestionIndex + 1);
+
+  advanceTimeoutId = setTimeout(() => {
+    advanceTimeoutId = null;
     currentQuestionIndex++;
 
-    // check if there are more questions or if the quiz is over
     if (currentQuestionIndex < quizQuestions.length) {
       showQuestion();
     } else {
       showResults();
     }
-  }, 1000);
+  }, ADVANCE_DELAY_MS);
 }
 
-function showResults() {
-  quizScreen.classList.remove("active");
-  resultScreen.classList.add("active");
+function handleKeydown(event) {
+  if (quizScreen.hidden || answersDisabled) return;
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
 
-  finalScoreSpan.textContent = score;
+  const keyNumber = Number(event.key);
+  if (!Number.isInteger(keyNumber) || keyNumber < 1) return;
 
-  const percentage = (score / quizQuestions.length) * 100;
-
-  if (percentage === 100) {
-    resultMessage.textContent = "Perfect! You're a genius!";
-  } else if (percentage >= 80) {
-    resultMessage.textContent = "Great job! You know your stuff!";
-  } else if (percentage >= 60) {
-    resultMessage.textContent = "Good effort! Keep learning!";
-  } else if (percentage >= 40) {
-    resultMessage.textContent = "Not bad! Try again to improve!";
-  } else {
-    resultMessage.textContent = "Keep studying! You'll get better!";
+  const targetButton = answersContainer.children[keyNumber - 1];
+  if (targetButton && !targetButton.disabled) {
+    event.preventDefault();
+    submitAnswer(targetButton);
   }
 }
 
-function restartQuiz() {
-  resultScreen.classList.remove("active");
+function getResultMessage(percentage) {
+  if (percentage === 100) return "Perfect! You're a genius!";
+  if (percentage >= 80) return "Great job! You know your stuff!";
+  if (percentage >= 60) return "Good effort! Keep learning!";
+  if (percentage >= 40) return "Not bad! Try again to improve!";
+  return "Keep studying! You'll get better!";
+}
 
+function showResults() {
+  clearPendingAdvance();
+  updateProgress(quizQuestions.length);
+  setActiveScreen(resultScreen);
+
+  const percentage = Math.round((score / quizQuestions.length) * 100);
+  finalScoreSpan.textContent = String(score);
+  scorePercentageSpan.textContent = `(${percentage}%)`;
+  resultMessage.textContent = getResultMessage(percentage);
+  resultTitle.focus();
+}
+
+function restartQuiz() {
   startQuiz();
 }
+
+init();
