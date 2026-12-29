@@ -213,7 +213,7 @@ kbd {
   min-height: 5rem;
 }
 
-.cards:empty::after {
+.cards.is-empty::after {
   content: attr(data-empty-label);
   display: flex;
   align-items: center;
