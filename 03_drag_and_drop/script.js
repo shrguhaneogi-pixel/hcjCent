@@ -104,6 +104,10 @@ function updateBoardState() {
       ? Array.from(cardsContainer.querySelectorAll(".card"))
       : [];
 
+    if (cardsContainer) {
+      cardsContainer.classList.toggle("is-empty", listCards.length === 0);
+    }
+
     if (countBadge) {
       const count = listCards.length;
       countBadge.textContent = String(count);
