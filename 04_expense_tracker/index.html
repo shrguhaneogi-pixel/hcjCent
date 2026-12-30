@@ -3,61 +3,120 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Track income and expenses with accurate integer-cent calculations, categories, inline editing, filtering, and local storage persistence."
+    />
     <title>Expense Tracker</title>
     <link rel="stylesheet" href="style.css" />
-    <link
-      href="https://fonts.googleapis.com/css?family=Poppins:100,100italic,200,200italic,300,300italic,regular,italic,500,500italic,600,600italic,700,700italic,800,800italic,900,900italic"
-      rel="stylesheet"
-    />
   </head>
   <body>
-    <div class="container">
-      <h1>Expense Tracker</h1>
+    <main class="container">
+      <header class="app-header">
+        <h1>Expense Tracker</h1>
+      </header>
 
-      <div class="balance-container">
-        <h2>Your Balance</h2>
-        <h1 id="balance">$0.00</h1>
+      <section class="balance-container" aria-label="Account summary">
+        <h2 class="balance-label">Your Balance</h2>
+        <p id="balance" class="balance-amount" aria-live="polite">$0.00</p>
 
         <div class="summary">
-          <div class="income">
+          <div class="summary-card income">
             <h3>Income</h3>
             <p id="income-amount">$0.00</p>
           </div>
-          <div class="expenses">
+          <div class="summary-card expenses">
             <h3>Expenses</h3>
             <p id="expense-amount">$0.00</p>
           </div>
         </div>
-      </div>
+      </section>
 
       <div class="main-content">
-        <div class="transaction-container">
-          <h2>Transactions</h2>
-          <ul id="transaction-list">
-            <!-- TRANSACTIONS WILL BE INSERTED HERE -->
-          </ul>
-        </div>
+        <section class="transaction-container" aria-labelledby="transactions-heading">
+          <div class="section-header">
+            <h2 id="transactions-heading">Transactions</h2>
+            <div class="filter-group">
+              <label for="type-filter" class="sr-only">Filter transactions</label>
+              <select id="type-filter" class="filter-select">
+                <option value="all">All</option>
+                <option value="income">Income</option>
+                <option value="expense">Expenses</option>
+              </select>
+            </div>
+          </div>
 
-        <div class="form-container">
-          <h2>Add Transaction</h2>
+          <ul id="transaction-list" aria-live="polite"></ul>
+          <p id="empty-state" class="empty-state">
+            No transactions yet. Add one using the form.
+          </p>
+        </section>
 
-          <form id="transaction-form">
+        <section class="form-container" aria-labelledby="form-heading">
+          <h2 id="form-heading">Add Transaction</h2>
+
+          <form id="transaction-form" novalidate>
             <div class="form-group">
               <label for="description">Description</label>
-              <input type="text" id="description" placeholder="Enter description..." required />
+              <input
+                type="text"
+                id="description"
+                name="description"
+                placeholder="e.g. Groceries or Paycheck"
+                maxlength="80"
+                autocomplete="off"
+                aria-describedby="description-error"
+                required
+              />
+              <p id="description-error" class="field-error" role="alert"></p>
             </div>
 
             <div class="form-group">
-              <label for="amount">Amount</label>
-              <input type="number" id="amount" placeholder="Enter amount..." required />
-              <small>Use negative (-) for expenses</small>
+              <label for="amount">Amount (USD)</label>
+              <input
+                type="number"
+                id="amount"
+                name="amount"
+                step="0.01"
+                inputmode="decimal"
+                placeholder="e.g. -12.50 or 250.00"
+                aria-describedby="amount-hint amount-error"
+                required
+              />
+              <small id="amount-hint">
+                Use a negative value (-) for expenses and positive for income.
+              </small>
+              <p id="amount-error" class="field-error" role="alert"></p>
             </div>
 
-            <button type="submit">Add Transaction</button>
+            <div class="form-group">
+              <label for="category">Category</label>
+              <select id="category" name="category">
+                <option value="General">General</option>
+                <option value="Food & Dining">Food &amp; Dining</option>
+                <option value="Transport">Transport</option>
+                <option value="Bills & Utilities">Bills &amp; Utilities</option>
+                <option value="Shopping">Shopping</option>
+                <option value="Entertainment">Entertainment</option>
+                <option value="Income / Salary">Income / Salary</option>
+                <option value="Other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" id="submit-btn" class="btn btn-primary">
+                Add Transaction
+              </button>
+              <button type="button" id="cancel-edit-btn" class="btn btn-secondary" hidden>
+                Cancel Edit
+              </button>
+            </div>
           </form>
-        </div>
+
+          <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+        </section>
       </div>
-    </div>
+    </main>
 
     <script src="script.js"></script>
   </body>
