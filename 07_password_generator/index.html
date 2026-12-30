@@ -3,71 +3,131 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Generate strong, cryptographically random passwords with customizable length, character sets, visibility toggle, accurate strength rating, and accessible copy feedback."
+    />
     <title>Password Generator</title>
     <link rel="stylesheet" href="style.css" />
-    <link
-      rel="stylesheet"
-      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css"
-      integrity="sha512-Evv84Mr4kqVGRNSgIGL/F/aIDqQb7xQ2vcrdIwxfjThSH8CSR7PBEakCr51Ck+w+/U6swU2Im1vVX0SVk9ABhg=="
-      crossorigin="anonymous"
-      referrerpolicy="no-referrer"
-    />
   </head>
   <body>
-    <div class="container">
-      <h1>Password Generator</h1>
+    <main class="container">
+      <header class="app-header">
+        <h1>Password Generator</h1>
+        <p class="subtitle">Generated locally using your browser's cryptographic randomness.</p>
+      </header>
 
-      <!-- password container -->
       <div class="password-container">
-        <input type="text" readonly id="password" />
-        <i class="far fa-copy" id="copy-btn" title="Copy to clipboard"></i>
+        <label for="password" class="sr-only">Generated password</label>
+        <input
+          type="text"
+          readonly
+          id="password"
+          autocomplete="off"
+          spellcheck="false"
+          aria-describedby="status-message"
+        />
+        <div class="password-actions">
+          <button
+            type="button"
+            id="toggle-visibility"
+            class="icon-btn"
+            aria-pressed="false"
+            aria-label="Hide password"
+            title="Hide password"
+          >
+            <svg class="icon icon-eye" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" />
+              <circle cx="12" cy="12" r="3" />
+            </svg>
+            <svg class="icon icon-eye-off" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+              <line x1="2" y1="2" x2="22" y2="22" />
+            </svg>
+          </button>
+
+          <button
+            type="button"
+            id="copy-btn"
+            class="icon-btn"
+            aria-label="Copy password to clipboard"
+            title="Copy password"
+          >
+            <svg class="icon icon-copy" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+            </svg>
+            <svg class="icon icon-check" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 6 9 17l-5-5" />
+            </svg>
+          </button>
+        </div>
       </div>
 
-      <!-- options -->
-      <div class="options">
-        <!-- password length -->
-        <div class="option">
+      <fieldset class="options">
+        <legend class="sr-only">Password options</legend>
+
+        <div class="option option-length">
           <label for="length">Password Length</label>
           <div class="range-container">
-            <input type="range" id="length" min="6" max="24" value="12" />
-            <span id="length-value">12</span>
+            <input type="range" id="length" min="6" max="32" value="16" />
+            <output id="length-value" for="length">16</output>
           </div>
         </div>
-        <!-- include uppercase -->
+
         <div class="option">
-          <label for="uppercase">Include Uppercase</label>
+          <label for="uppercase">Include Uppercase (A–Z)</label>
           <input type="checkbox" id="uppercase" checked />
         </div>
-        <!-- include lowercase -->
+
         <div class="option">
-          <label for="lowercase">Include Lowercase</label>
+          <label for="lowercase">Include Lowercase (a–z)</label>
           <input type="checkbox" id="lowercase" checked />
         </div>
-        <!-- include numbers -->
+
         <div class="option">
-          <label for="numbers">Include Numbers</label>
+          <label for="numbers">Include Numbers (0–9)</label>
           <input type="checkbox" id="numbers" checked />
         </div>
-        <!-- include symbols -->
+
         <div class="option">
-          <label for="symbols">Include Symbols</label>
+          <label for="symbols">Include Symbols (!@#$…)</label>
           <input type="checkbox" id="symbols" checked />
         </div>
-      </div>
+      </fieldset>
 
-      <button id="generate-btn">
-        <i class="fas fa-key"></i>
-        Generate Password
+      <button type="button" id="generate-btn" class="btn-generate">
+        <svg class="icon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="7.5" cy="15.5" r="5.5" />
+          <path d="m21 2-9.6 9.6" />
+          <path d="m15.5 7.5 3 3L22 7l-3-3" />
+        </svg>
+        <span>Generate Password</span>
       </button>
 
-      <div class="strength-container">
-        <p>Password Strength: <span id="strength-label">Medium</span></p>
+      <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
 
-        <div class="strength-meter">
+      <section class="strength-container" aria-label="Password strength">
+        <p class="strength-heading">
+          <span>Password Strength</span>
+          <strong id="strength-label" aria-live="polite">Strong</strong>
+        </p>
+
+        <div
+          class="strength-meter"
+          id="strength-meter"
+          role="progressbar"
+          aria-label="Password strength"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-valuenow="0"
+        >
           <div class="strength-bar"></div>
         </div>
-      </div>
-    </div>
+      </section>
+    </main>
 
     <script src="script.js"></script>
   </body>
