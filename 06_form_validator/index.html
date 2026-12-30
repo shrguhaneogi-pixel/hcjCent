@@ -3,42 +3,94 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="An accessible registration form validator with field-specific errors, non-color status indicators, live feedback, and focus management."
+    />
     <title>Form Validator</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="container">
-      <form id="registration-form">
-        <h1>Register</h1>
+    <main class="container">
+      <form id="registration-form" novalidate>
+        <header class="form-header">
+          <h1>Register</h1>
+          <p class="subtitle">Create an account to test accessible client-side validation.</p>
+        </header>
 
-        <!-- username -->
         <div class="form-group">
           <label for="username">Username</label>
-          <input type="text" id="username" placeholder="Enter username" />
-          <small></small>
+          <div class="input-wrapper">
+            <input
+              type="text"
+              id="username"
+              name="username"
+              placeholder="3–15 characters"
+              autocomplete="username"
+              aria-describedby="username-error"
+              required
+            />
+            <span class="status-icon" aria-hidden="true"></span>
+          </div>
+          <small id="username-error" class="error-message" role="alert"></small>
         </div>
-        <!-- email -->
+
         <div class="form-group">
           <label for="email">Email</label>
-          <input type="email" id="email" placeholder="Enter email" />
-          <small></small>
+          <div class="input-wrapper">
+            <input
+              type="email"
+              id="email"
+              name="email"
+              placeholder="you@example.com"
+              autocomplete="email"
+              aria-describedby="email-error"
+              required
+            />
+            <span class="status-icon" aria-hidden="true"></span>
+          </div>
+          <small id="email-error" class="error-message" role="alert"></small>
         </div>
-        <!-- password -->
+
         <div class="form-group">
           <label for="password">Password</label>
-          <input type="password" id="password" placeholder="Enter password" />
-          <small></small>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="6–25 characters"
+              autocomplete="new-password"
+              aria-describedby="password-error"
+              required
+            />
+            <span class="status-icon" aria-hidden="true"></span>
+          </div>
+          <small id="password-error" class="error-message" role="alert"></small>
         </div>
-        <!-- confirm password -->
+
         <div class="form-group">
           <label for="confirmPassword">Confirm Password</label>
-          <input type="password" id="confirmPassword" placeholder="Confirm Password" />
-          <small></small>
+          <div class="input-wrapper">
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              placeholder="Re-enter your password"
+              autocomplete="new-password"
+              aria-describedby="confirmPassword-error"
+              required
+            />
+            <span class="status-icon" aria-hidden="true"></span>
+          </div>
+          <small id="confirmPassword-error" class="error-message" role="alert"></small>
         </div>
-        <!-- submit btn -->
-        <button type="submit">Register</button>
+
+        <button type="submit" class="btn-submit">Register</button>
+
+        <p id="form-status" class="form-status" role="status" aria-live="polite"></p>
       </form>
-    </div>
+    </main>
 
     <script src="script.js"></script>
   </body>
