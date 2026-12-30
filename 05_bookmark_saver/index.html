@@ -3,20 +3,69 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Save, validate, and manage website bookmarks locally with accessible forms, duplicate protection, and safe external links."
+    />
     <title>Bookmark Saver</title>
     <link rel="stylesheet" href="style.css" />
   </head>
   <body>
-    <div class="app-container">
-      <h1>Bookmark Saver</h1>
-      <div class="input-container">
-        <input type="text" id="bookmark-name" placeholder="Bookmark Name" />
-        <input type="url" id="bookmark-url" placeholder="Bookmark URL" />
-        <button id="add-bookmark">Add Bookmark</button>
-      </div>
+    <main class="app-container">
+      <header class="app-header">
+        <h1>Bookmark Saver</h1>
+        <p class="subtitle">Save and organize your favorite links right in your browser.</p>
+      </header>
 
-      <ul id="bookmark-list"></ul>
-    </div>
+      <form id="bookmark-form" class="input-container" novalidate>
+        <div class="form-group">
+          <label for="bookmark-name">Bookmark Name</label>
+          <input
+            type="text"
+            id="bookmark-name"
+            name="name"
+            placeholder="e.g. MDN Web Docs"
+            maxlength="80"
+            autocomplete="off"
+            aria-describedby="name-error"
+            required
+          />
+          <p id="name-error" class="field-error" role="alert"></p>
+        </div>
+
+        <div class="form-group">
+          <label for="bookmark-url">Bookmark URL</label>
+          <input
+            type="url"
+            id="bookmark-url"
+            name="url"
+            placeholder="https://example.com"
+            inputmode="url"
+            autocomplete="off"
+            aria-describedby="url-hint url-error"
+            required
+          />
+          <small id="url-hint">Must be a valid http:// or https:// web address.</small>
+          <p id="url-error" class="field-error" role="alert"></p>
+        </div>
+
+        <button type="submit" id="add-bookmark" class="btn-primary">Add Bookmark</button>
+      </form>
+
+      <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+
+      <section class="bookmarks-section" aria-labelledby="saved-heading">
+        <div class="section-header">
+          <h2 id="saved-heading">Saved Bookmarks</h2>
+          <span id="bookmark-count" class="bookmark-count" aria-live="polite">0</span>
+        </div>
+
+        <ul id="bookmark-list"></ul>
+        <p id="empty-state" class="empty-state">
+          No bookmarks saved yet. Add your first link above.
+        </p>
+      </section>
+    </main>
 
     <script src="script.js"></script>
   </body>
